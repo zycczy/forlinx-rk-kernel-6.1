@@ -1,0 +1,96 @@
+#include "OK3568-C-linux.dts"
+#include "rk3568-amp.dtsi"
+
+// / {
+// 	reserved-memory {
+// 		#address-cells = <2>;
+// 		#size-cells = <2>;
+// 		ranges;
+
+// 		amp_reserved: amp@1800000 {
+// 			reg = <0x0 0x02400000 0x0 0x00600000>;
+// 			no-map;
+// 		};
+// 	};
+// };
+
+// &amp_cpus {
+// 	/delete-node/ amp-cpu3;
+// 	// amp-cpu1 {
+// 	// 	id = <0x0 0x100>;
+// 	// 	entry = <0x0 0x2400000>;
+// 	// 	boot-on = <1>;
+// 	// 	mode = <0>;
+// 	// };
+
+// 	// amp-cpu2 {
+// 	// 	id = <0x0 0x200>;
+// 	// 	entry = <0x0 0x2600000>;
+// 	// 	boot-on = <1>;
+// 	// 	mode = <0>;
+// 	// };
+
+// 	// amp-cpu3 {
+// 	// 	id = <0x0 0x300>;
+// 	// 	entry = <0x0 0x2800000>;
+// 	// 	boot-on = <1>;
+// 	// 	mode = <0>;
+// 	// };
+// };
+
+&rockchip_amp {
+	compatible = "rockchip,rk3568-amp";
+	clocks = <&cru SCLK_UART4>, <&cru PCLK_UART4>,
+			<&cru PCLK_GPIO3>, <&cru DBCLK_GPIO3>,
+			<&cru PCLK_TIMER>, <&cru CLK_TIMER3>, <&cru CLK_TIMER4>, <&cru CLK_TIMER5>,
+			<&cru CLK_I2C3>, <&cru PCLK_I2C3>,
+			<&cru CLK_PWM3>, <&cru PCLK_PWM3>,
+			<&cru CLK_SARADC>, <&cru PCLK_SARADC>,
+			<&cru CLK_SPI2>, <&cru PCLK_SPI2>,
+			<&cru CLK_PWM3>, <&cru PCLK_PWM3>, 
+			<&cru SCLK_GMAC1_RX_TX>, <&cru SCLK_GMAC1>, <&cru CLK_MAC1_OUT>,
+
+			<&cru ACLK_MCU>;
+
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart4m1_xfer>,
+				<&pwm12m0_pins>,<&pwm13m0_pins>, <&pwm14m0_pins>,
+				<&gmac1m1_miim
+				&gmac1m1_tx_bus2
+				&gmac1m1_rx_bus2
+				&gmac1m1_rgmii_clk
+				&gmac1m1_rgmii_bus
+				&eth1m1_pins>;
+	status = "okay";
+
+	amp-irqs = /bits/ 64 <
+		/* PWM3 */
+		GIC_AMP_IRQ_CFG_ROUTE(117, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* UART4 */
+		GIC_AMP_IRQ_CFG_ROUTE(152, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* GMAC1 */
+		GIC_AMP_IRQ_CFG_ROUTE(64, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* TIMER3 */
+		GIC_AMP_IRQ_CFG_ROUTE(144, 0x80, CPU_GET_AFFINITY(3, 0))
+		/* TIMER4 */
+		GIC_AMP_IRQ_CFG_ROUTE(145, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* SPI2 */
+		GIC_AMP_IRQ_CFG_ROUTE(137, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* SARADC */
+		GIC_AMP_IRQ_CFG_ROUTE(125, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* GPIO3 */
+		GIC_AMP_IRQ_CFG_ROUTE(68, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* I2C3 */
+		GIC_AMP_IRQ_CFG_ROUTE(81, 0xd0, CPU_GET_AFFINITY(3, 0))
+		/* MBOX */
+		GIC_AMP_IRQ_CFG_ROUTE(222, 0xd0, CPU_GET_AFFINITY(3, 0))
+
+		GIC_AMP_IRQ_CFG_ROUTE(AMP_CPUOFF_REQ_IRQ(3), 0xd0, CPU_GET_AFFINITY(3, 0))
+		GIC_AMP_IRQ_CFG_ROUTE(GIC_TOUCH_REQ_IRQ(3), 0xd0, CPU_GET_AFFINITY(3, 0))>;
+};
+
+&arm_pmu {
+	interrupt-affinity = <&cpu0>,<&cpu1>,<&cpu2>;
+};
+
+/delete-node/ &cpu3;
